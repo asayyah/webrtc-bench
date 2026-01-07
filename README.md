@@ -30,6 +30,71 @@ You can also use the provided WebRTC CLI
 * `cd webrtc-bench/client`
 * `go run main.go localhost:8080`
 
+### Performance Profiling
+
+The server includes built-in Go pprof profiling support for performance analysis. When the server starts, it automatically enables mutex and block profiling and exposes profiling endpoints at `http://localhost:8080/debug/pprof/`.
+
+#### Quick Start - Automated Profile Collection
+
+Use the provided script to collect all profile types at once:
+
+```bash
+cd webrtc-bench/server
+./collect_profiles.sh [cpu_duration_seconds]
+```
+
+This will create a timestamped directory with 6 profile types:
+- **cpu.prof** - CPU usage hotspots
+- **heap.prof** - Memory allocation patterns
+- **allocs.prof** - All allocations (past and present)
+- **mutex.prof** - Lock contention analysis
+- **block.prof** - Goroutine blocking events
+- **goroutine.prof** - All goroutine stack traces
+
+#### Manual Profile Collection
+
+Collect individual profiles with curl:
+
+```bash
+# CPU profile (30 seconds)
+curl http://localhost:8080/debug/pprof/profile?seconds=30 > cpu.prof
+
+# Memory heap
+curl http://localhost:8080/debug/pprof/heap > heap.prof
+
+# Mutex contention
+curl http://localhost:8080/debug/pprof/mutex > mutex.prof
+
+# Goroutine blocking
+curl http://localhost:8080/debug/pprof/block > block.prof
+```
+
+#### Analyzing Profiles
+
+Interactive web viewer (recommended):
+```bash
+go tool pprof -http=:8081 cpu.prof
+```
+
+Command-line analysis:
+```bash
+# Top CPU consumers
+go tool pprof -top cpu.prof
+
+# Show call graph
+go tool pprof -web cpu.prof
+
+# Compare two profiles
+go tool pprof -base=baseline.prof current.prof
+```
+
+#### Expected Bottlenecks
+
+When analyzing profiles, look for these known performance areas:
+- **connWorker** - Single-threaded UDP reader in ICE mux
+- **addressMapMu.Lock** - Address map lock contention
+- **packetio.Buffer.Write** - Buffer copy overhead
+
 ### Output Files
 
 The benchmark generates three CSV files with performance data:

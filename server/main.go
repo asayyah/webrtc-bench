@@ -12,7 +12,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	_ "net/http/pprof" // Enable pprof HTTP endpoints
 	"os"
+	"runtime"
 	"sync/atomic"
 	"time"
 
@@ -271,6 +273,20 @@ func doSignaling(w http.ResponseWriter, r *http.Request) { // nolint: cyclop, va
 }
 
 func main() {
+	// Enable profiling for performance analysis
+	// Mutex profiling: tracks lock contention (100% sampling)
+	runtime.SetMutexProfileFraction(1)
+	// Block profiling: tracks goroutine blocking (sample every block event)
+	runtime.SetBlockProfileRate(1)
+
+	fmt.Println("Performance profiling enabled!")
+	fmt.Println("Access profiles at http://localhost:8080/debug/pprof/")
+	fmt.Println("  - CPU:    curl http://localhost:8080/debug/pprof/profile?seconds=30 > cpu.prof")
+	fmt.Println("  - Heap:   curl http://localhost:8080/debug/pprof/heap > heap.prof")
+	fmt.Println("  - Mutex:  curl http://localhost:8080/debug/pprof/mutex > mutex.prof")
+	fmt.Println("  - Block:  curl http://localhost:8080/debug/pprof/block > block.prof")
+	fmt.Println()
+
 	var err error
 	outboundVideoTrack, err = webrtc.NewTrackLocalStaticSample(webrtc.RTPCodecCapability{
 		MimeType: webrtc.MimeTypeVP8,

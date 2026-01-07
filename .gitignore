@@ -21,8 +21,26 @@ node_modules/
 *.ogg
 tags
 cover.out
+coverage.out
 *.sw[poe]
 *.wasm
 examples/sfu-ws/cert.pem
 examples/sfu-ws/key.pem
 wasm_exec.js
+
+### Build Artifacts ###
+#######################
+server/server
+server/server-linux
+server/webrtc-bench-server
+client/client
+client/client-linux
+
+### Generated Files ###
+#######################
+*.csv
+*.prof
+profiles_*/
+udp-metrics.csv
+layer-latencies.csv
+lock-contention.csv
