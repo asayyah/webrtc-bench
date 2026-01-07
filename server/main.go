@@ -286,6 +286,10 @@ func main() {
 	fmt.Println("  - Mutex:  curl http://localhost:8080/debug/pprof/mutex > mutex.prof")
 	fmt.Println("  - Block:  curl http://localhost:8080/debug/pprof/block > block.prof")
 	fmt.Println()
+	fmt.Println("Metrics collection enabled:")
+	fmt.Println("  - udp-metrics.csv: UDP packet rates, bandwidth, queue depths (10Hz)")
+	fmt.Println("  - syscall-metrics.csv: Syscall counts, I/O bandwidth, context switches (1Hz, Linux only)")
+	fmt.Println()
 
 	var err error
 	outboundVideoTrack, err = webrtc.NewTrackLocalStaticSample(webrtc.RTPCodecCapability{
@@ -303,6 +307,8 @@ func main() {
 
 	go reportBuilder()
 	go rawLatencyLogger()
+	go udpMetricsLogger()
+	go syscallMetricsLogger()
 
 	http.Handle("/", http.FileServer(http.Dir("./static")))
 	http.HandleFunc("/doSignaling", doSignaling)

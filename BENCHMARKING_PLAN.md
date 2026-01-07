@@ -450,10 +450,10 @@ jobs:
 
 ## Implementation Roadmap
 
-### Week 1: Foundation ✅
-- ✅ Day 1-2: Add pprof endpoints
-- ✅ Day 3-4: Implement UDP metrics collector
-- ✅ Day 5: Test and validate basic profiling
+### Week 1: Foundation ✅ COMPLETED
+- ✅ Day 1-2: Add pprof endpoints (DONE)
+- ✅ Day 3-4: Implement UDP metrics collector (DONE)
+- ✅ Day 5: Implement syscall tracing (DONE)
 
 ### Week 2: Benchmarks
 - Day 1: Packet rate stress test
@@ -479,14 +479,15 @@ jobs:
 ### 1. Enhanced webrtc-bench
 
 **New CSV Outputs:**
-- `udp-metrics.csv`: High-frequency UDP stats (10Hz)
-- `layer-latencies.csv`: Per-layer latency breakdown
-- `lock-contention.csv`: Lock hold times
+- ✅ `udp-metrics.csv`: High-frequency UDP stats (10Hz) - IMPLEMENTED
+- ✅ `syscall-metrics.csv`: Syscall and I/O statistics (1Hz, Linux) - IMPLEMENTED
+- `layer-latencies.csv`: Per-layer latency breakdown (requires hooks)
+- `lock-contention.csv`: Lock hold times (via pprof mutex profile)
 
 **New Endpoints:**
-- `/debug/pprof/*`: All standard pprof endpoints ✅
-- `/metrics/udp`: Prometheus-compatible UDP metrics
-- `/metrics/layers`: Layer-by-layer performance
+- ✅ `/debug/pprof/*`: All standard pprof endpoints - IMPLEMENTED
+- `/metrics/udp`: Prometheus-compatible UDP metrics (future)
+- `/metrics/layers`: Layer-by-layer performance (future)
 
 ### 2. Benchmark Results
 
@@ -509,10 +510,13 @@ After implementing fixes:
 
 ### 4. Documentation
 
-- Benchmark running guide ✅
-- Profiling interpretation guide ✅
-- Performance tuning recommendations
-- CI/CD integration guide
+- ✅ Benchmark running guide - IMPLEMENTED (README.md)
+- ✅ Profiling interpretation guide - IMPLEMENTED (README.md)
+- ✅ Profile collection script - IMPLEMENTED (collect_profiles.sh)
+- ✅ UDP metrics documentation - IMPLEMENTED (README.md)
+- ✅ Syscall metrics documentation - IMPLEMENTED (README.md)
+- Performance tuning recommendations (in progress)
+- CI/CD integration guide (pending)
 
 ---
 

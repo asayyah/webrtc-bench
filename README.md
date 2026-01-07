@@ -97,7 +97,7 @@ When analyzing profiles, look for these known performance areas:
 
 ### Output Files
 
-The benchmark generates three CSV files with performance data:
+The benchmark generates five CSV files with performance data:
 
 #### report.csv (Server)
 System-level metrics collected every 3 seconds:
@@ -145,6 +145,38 @@ timestamp,type,latencyMs
 - `ice_connection`: Total time to ICE connected
 - `dtls_handshake`: DTLS handshake completion time
 - `media_ready`: Total connection setup time
+
+#### udp-metrics.csv (Server)
+UDP-level performance metrics collected at 10Hz (100ms intervals):
+```
+timestamp,pps_rx,pps_tx,mbps_rx,mbps_tx,ice_queue,mux_queue,ice_latency_us,mux_latency_us,srtp_decrypt_us,srtp_encrypt_us
+2026-01-07T10:15:23.456Z,5432,5428,43.46,43.42,0,0,0.000,0.000,0.000,0.000
+2026-01-07T10:15:23.556Z,5389,5391,43.11,43.13,0,0,0.000,0.000,0.000,0.000
+```
+
+**UDP Metrics:**
+- `pps_rx` / `pps_tx`: Packets per second (received/transmitted)
+- `mbps_rx` / `mbps_tx`: Megabits per second (received/transmitted)
+- `ice_queue` / `mux_queue`: Queue depths (requires instrumentation hooks)
+- Layer latencies: Per-layer processing times in microseconds (requires instrumentation hooks)
+
+Note: Queue depths and layer latencies require instrumentation of the Pion WebRTC stack. The infrastructure is in place but hooks need to be added to populate these metrics.
+
+#### syscall-metrics.csv (Server, Linux only)
+System call statistics collected at 1Hz (1 second intervals):
+```
+timestamp,read_syscalls_per_sec,write_syscalls_per_sec,read_mbps,write_mbps,voluntary_ctx_switches_per_sec,involuntary_ctx_switches_per_sec
+2026-01-07T10:15:23.000Z,10864,10856,86.91,86.85,245,12
+2026-01-07T10:15:24.000Z,10792,10788,86.34,86.30,251,15
+```
+
+**Syscall Metrics:**
+- `read_syscalls_per_sec` / `write_syscalls_per_sec`: System call rates for I/O operations
+- `read_mbps` / `write_mbps`: I/O bandwidth through syscalls
+- `voluntary_ctx_switches_per_sec`: Voluntary context switches (yielding CPU)
+- `involuntary_ctx_switches_per_sec`: Involuntary context switches (preempted)
+
+High involuntary context switch rates may indicate CPU contention. This file is only generated on Linux systems.
 
 All latency measurements are recorded with sub-millisecond precision.
 
